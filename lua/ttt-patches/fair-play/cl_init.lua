@@ -1,5 +1,3 @@
-if engine.ActiveGamemode() ~= "terrortown" then return end
-
 local screen_width, screen_height = ScrW(), ScrH()
 local vmin = math.floor( math.min( screen_width, screen_height ) / 100 )
 
@@ -28,7 +26,7 @@ hook.Add( "ScalePlayerDamage", "TTT--", function( pl, _, damage_info )
     local attacker = damage_info:GetAttacker()
 
     ---@diagnostic disable-next-line: undefined-field
-    if not ( attacker == LocalPlayer() ) then return end
+    if not (attacker == LocalPlayer()) then return end
 
     ---@cast attacker Player
 
@@ -144,12 +142,12 @@ do
             if cur_time < mark.end_time then
                 local entity = Entity( mark.index )
                 if entity ~= nil and entity:IsValid() then
-                    if not ( entity:IsPlayer() and entity:Alive() ) then
+                    if not (entity:IsPlayer() and entity:Alive()) then
                         player_count = player_count - 1
                         table.remove( marked_players, i )
                     else
                         mark.entity = entity
-                        mark.fade = math.Clamp( 1 - ( mark.end_time - cur_time ) / 10, 0, 1 )
+                        mark.fade = math.Clamp( 1 - (mark.end_time - cur_time) / 10, 0, 1 )
                         mark.visible = entity:IsLineOfSightClear( view_position )
                     end
                 else
@@ -173,6 +171,7 @@ end
 net.Receive( "ttt--", function( length )
     local fn = handlers[ net.ReadUInt( 8 ) ]
     if fn == nil then return end
+
     length = length - 8
     fn( length )
 end )
@@ -212,7 +211,7 @@ hook.Add( "HUDPaint", "TTT--", function()
     local pl = LocalPlayer()
 
     ---@diagnostic disable-next-line: undefined-field
-    if not ( pl ~= nil and pl:IsValid() and pl:IsActiveTraitor() ) then return end
+    if not (pl ~= nil and pl:IsValid() and pl:IsActiveTraitor()) then return end
 
     surface.SetFont( "DermaLarge" )
 
@@ -236,7 +235,7 @@ hook.Add( "HUDPaint", "TTT--", function()
     local height = vmin + text_height + vmin
     local width = height + vmin + text_width + vmin
 
-    local x = ( screen_width - width ) * 0.5
+    local x = (screen_width - width) * 0.5
     local y = screen_height - height - vmin
 
     surface.SetDrawColor( 0, 0, 0, 150 )
@@ -251,8 +250,8 @@ hook.Add( "HUDPaint", "TTT--", function()
     surface.DrawRect( x, y, height, height )
 
     surface.SetTextPos(
-        x + ( height - use_text_width ) * 0.5,
-        y + ( height - use_text_height ) * 0.5
+        x + (height - use_text_width) * 0.5,
+        y + (height - use_text_height) * 0.5
     )
 
     surface.SetTextColor( 0, 0, 0, 255 )
@@ -260,34 +259,290 @@ hook.Add( "HUDPaint", "TTT--", function()
 
     surface.SetTextPos(
         x + height + vmin,
-        y + ( height - text_height ) * 0.5
+        y + (height - text_height) * 0.5
     )
 
     surface.SetTextColor( 255, 255, 255, 255 )
     surface.DrawText( text )
 end )
 
-timer.Simple( 5, function ()
+timer.Simple( 5, function()
     local PLAYER = FindMetaTable( "Player" )
 
     if PLAYER ~= nil then
 
         function PLAYER:SetRole( role )
             if not role or self.role == role then return end
+
             self.role = role
             hook.Run( "TTTRole", self, role )
         end
 
     end
-end)
+end )
 
 hook.Add( "TTTRole", "TTT--", function( pl, role )
     ---@diagnostic disable-next-line: undefined-global
     if role ~= ROLE_TRAITOR or pl ~= LocalPlayer() then return end
 
     sound.PlayURL( "https://raw.githubusercontent.com/space-wizards/space-station-14/refs/heads/master/Resources/Audio/Ambience/Antag/traitor_start.ogg", "mono noplay", function( channel )
-        if not ( channel ~= nil and channel:IsValid() ) then return end
-        channel:SetVolume( 0.8 )
-        channel:Play()
+        if channel ~= nil and channel:IsValid() then
+            channel:SetVolume( 0.8 )
+            channel:Play()
+        end
     end )
 end )
+
+-- ---@class Player
+-- ---@field IsTerror fun( self: Player ): boolean
+
+-- do
+
+
+--     ---@class lotl_puppeter : ENT
+--     local e_pttr = {
+--         Type = "anim"
+--     }
+
+--     function e_pttr:Initialize()
+--         local owner = self:GetOwner()
+--         if owner == nil or not owner:IsValid() then
+--             self:Remove()
+--             return
+--         end
+
+--         self:SetModel( owner:GetModel() )
+--     end
+
+--     function e_pttr:Think()
+--         if self:IsSequenceFinished() then
+--             local seq = self:SelectWeightedSequence( ACT_HL2MP_RUN_FAST )
+--             self:ResetSequence( seq )
+--         end
+--     end
+
+--     scripted_ents.Register( e_pttr, "lotl_puppeter" )
+
+--     if CLIENT then
+--         return
+--     end
+
+
+
+--     local puppeter = ents.Create( "lotl_puppeter" )
+
+--     puppeter:SetOwner( Entity( 3 ) )
+
+
+--     -- local puppet = ents.Create( "prop_ragdoll" )
+
+
+
+--     return
+-- end
+
+-- if SERVER then
+
+--     ---@param pl Player
+--     hook.Add( "PostPlayerDeath", addon_name, function(pl)
+--         local ragdoll = pl.server_ragdoll
+--         if ragdoll == nil then return end
+
+--         pl:SetNW2Var( addon_name, ragdoll )
+
+--         -- pl:SetTeam( 666 )
+--         -- pl:SetNoDraw( true )
+
+--         pl:Spawn()
+--         pl:UnSpectate()
+
+--         pl:SetPos( ragdoll:GetPos() )
+
+--     end, PRE_HOOK )
+
+--     local temp_temp = Vector( 0, 0, 0 )
+
+--     ---@type table<Entity, table>
+--     local puppeters = {}
+
+--     setmetatable( puppeters, {
+--         __index = function( self, ragdoll )
+--             local data = {}
+--             self[ ragdoll ] = data
+--             return data
+--         end
+--     })
+
+--     ---@param pl Player
+--     ---@param cmd CUserCmd
+--     hook.Add( "StartCommand", addon_name, function( pl, cmd )
+--         local ragdoll = pl:GetNW2Var( addon_name )
+--         if ragdoll == nil then return end
+
+--         ---@cast ragdoll Entity
+
+--         if not ragdoll:IsValid() then
+--             pl:SetNW2Var( addon_name, nil )
+--             return
+--         end
+
+--         cmd:ClearMovement()
+
+--         local keys = cmd:GetButtons()
+--         cmd:SetButtons( 0 )
+
+--         local view = cmd:GetViewAngles()
+
+--         if pl:GetObserverMode() ~= 0 then
+--             pl:SpectateEntity( ragdoll )
+--             pl:SetObserverMode( 0 )
+--         end
+
+--         if bit.band( keys, IN_FORWARD ) ~= 0 then
+--             temp_temp:Add( view:Forward() )
+--         elseif bit.band( keys, IN_BACK ) ~= 0 then
+--             temp_temp:Sub( view:Forward() )
+--         elseif bit.band( keys, IN_MOVELEFT ) ~= 0 then
+--             temp_temp:Sub( view:Right() )
+--         elseif bit.band( keys, IN_MOVERIGHT ) ~= 0 then
+--             temp_temp:Add( view:Right() )
+--         end
+
+--         local data = puppeters[ ragdoll ]
+
+--         for i = 0, ragdoll:GetPhysicsObjectCount() - 1, 1 do
+--             local phys = ragdoll:GetPhysicsObjectNum( i )
+--             if phys ~= nil and phys:IsValid() then
+
+--             end
+--         end
+
+
+--         -- pl:ChatPrint( tostring( temp_temp ) )
+--     end, PRE_HOOK )
+
+--     hook.Add( "PlayerPostThink", addon_name, function( pl )
+--         local ragdoll = pl:GetNW2Var( addon_name )
+--         if ragdoll == nil or not ragdoll:IsValid() then return end
+
+--         ---@cast ragdoll Entity
+
+--         if ragdoll:GetModel() ~= pl:GetModel() then
+--             ---@diagnostic disable-next-line: param-type-mismatch
+--             ragdoll:SetModel( pl:GetModel() )
+--         end
+
+--         for i = 0, ragdoll:GetPhysicsObjectCount() - 1, 1 do
+--             local phys = ragdoll:GetPhysicsObjectNum( i )
+--             if phys ~= nil and phys:IsValid() then
+--                 local bone_id = pl:TranslatePhysBoneToBone( i )
+--                 if bone_id ~= nil and bone_id >= 0 then
+--                     local bone_matrix = pl:GetBoneMatrix( bone_id )
+--                     if bone_matrix ~= nil then
+--                         local pl_pos, pl_ang = WorldToLocal( bone_matrix:GetTranslation(), bone_matrix:GetAngles(), pl:GetPos(), pl:GetRenderAngles() )
+--                         local ragdoll_pos, ragdoll_ang = LocalToWorld( pl_pos, pl_ang, ragdoll:GetPos(), ragdoll:GetAngles() )
+--                         print(pl_pos, ragdoll_pos)
+
+--                         -- phys:SetPos( ragdoll_pos )
+--                         -- phys:SetAngles( ragdoll_ang )
+--                     end
+--                 end
+--             end
+--         end
+
+--     end )
+
+
+--     local p = Entity(3)
+--     p:SetTeam( 2 )
+--     p:Spawn()
+
+-- end
+
+-- hook.Add( "FinishMove", addon_name, function( pl, mv )
+--     local ragdoll = pl:GetNW2Var( addon_name )
+--     if ragdoll == nil or not ragdoll:IsValid() then return end
+--     return true
+-- end )
+
+-- if CLIENT then
+
+
+--     ---@type CamData
+--     local view = {
+--         drawviewer = false
+--     }
+
+--     local hull_size = 3
+--     local maxs = Vector( hull_size, hull_size, hull_size )
+
+--     ---@type Entity[]
+--     local filter = {}
+
+--     ---@type TraceResult
+--     local trace_result = {}
+
+--     ---@type HullTrace
+--     local trace = {
+--         filter = filter,
+--         mins = -maxs,
+--         maxs = maxs,
+--         output = trace_result,
+--         mask = MASK_SOLID_BRUSHONLY
+--     }
+
+
+
+--     hook.Add( "CalcView", addon_name, function( pl, origin, angles, fov )
+--         local ragdoll = pl:GetNW2Var( addon_name )
+--         if ragdoll == nil or not ragdoll:IsValid() then return end
+
+--         ---@cast ragdoll Entity
+
+--         local origin = ragdoll:WorldSpaceCenter()
+
+--         trace.start = origin
+--         trace.endpos = origin - angles:Forward() * 128
+
+--         filter[ 1 ] = pl
+--         filter[ 2 ] = ragdoll
+
+--         util.TraceHull( trace )
+
+--         view.origin = trace_result.HitPos
+
+--         return view
+--     end )
+
+-- end
+
+
+-- -- hook.Add( "PlayerCanPickupWeapon", addon_name, function( pl )
+-- --     if pl:Team() == 666 then return false end
+-- -- end )
+
+-- -- hook.Add( "KeyPress", addon_name, function( pl, key )
+-- --     if pl:Team() == 666 then
+-- --         ---@diagnostic disable-next-line: redundant-return-value
+-- --         return true
+-- --     end
+-- -- end )
+
+-- print("ass")
+
+
+
+
+-- -- timer.Simple( 0, function()
+
+-- --     function ()
+
+-- --     end
+
+-- -- end )
+
+-- -- hook.Add( "PlayerTick", addon_name, function( pl )
+-- --     if pl:Team() == 666 then
+-- --         pl:UnSpectate()
+-- --     end
+-- -- end )
